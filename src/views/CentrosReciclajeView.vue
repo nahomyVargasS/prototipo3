@@ -3,13 +3,36 @@
     <h2 class="mb-4">Centros de reciclaje 🏭</h2>
 
     <div class="card shadow-sm p-4 rounded-4 mb-4">
-      <h5>Buscar centros por ubicación</h5>
+      <h5>Buscar centros de reciclaje</h5>
 
-      <input
-        v-model="busquedaUbicacion"
-        class="form-control mt-2"
-        placeholder="Ingrese provincia, cantón o distrito"
-      />
+      <p class="text-muted">
+        Busque por ubicación o por tipo de residuo para encontrar un lugar donde
+        llevar el material.
+      </p>
+
+      <div class="row g-3 mt-1">
+        <div class="col-md-6">
+          <label class="form-label">Ubicación</label>
+          <input
+            v-model="busquedaUbicacion"
+            class="form-control"
+            placeholder="Provincia, cantón o distrito"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Tipo de residuo</label>
+          <select v-model="filtroResiduo" class="form-select">
+            <option value="">Todos</option>
+            <option value="Plástico">Plástico</option>
+            <option value="Vidrio">Vidrio</option>
+            <option value="Papel">Papel</option>
+            <option value="Cartón">Cartón</option>
+            <option value="Metal">Metal</option>
+            <option value="Orgánico">Orgánico</option>
+          </select>
+        </div>
+      </div>
 
       <button class="btn btn-outline-secondary mt-3" @click="limpiarBusqueda">
         Limpiar búsqueda
@@ -64,24 +87,29 @@ import centros from "../mock/centros";
 
 const busquedaUbicacion = ref("");
 
+const filtroResiduo = ref("");
+
 const centrosFiltrados = computed(() => {
   const texto = busquedaUbicacion.value.toLowerCase().trim();
-
-  if (texto === "") {
-    return centros;
-  }
+  const residuo = filtroResiduo.value;
 
   return centros.filter((centro) => {
-    return (
+    const coincideUbicacion =
+      texto === "" ||
       centro.provincia.toLowerCase().includes(texto) ||
       centro.canton.toLowerCase().includes(texto) ||
       centro.distrito.toLowerCase().includes(texto) ||
-      centro.ubicacion.toLowerCase().includes(texto)
-    );
+      centro.ubicacion.toLowerCase().includes(texto);
+
+    const coincideResiduo =
+      residuo === "" || centro.residuosAceptados.includes(residuo);
+
+    return coincideUbicacion && coincideResiduo;
   });
 });
 
 function limpiarBusqueda() {
   busquedaUbicacion.value = "";
+  filtroResiduo.value = "";
 }
 </script>
